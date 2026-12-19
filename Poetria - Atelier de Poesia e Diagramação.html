@@ -1,0 +1,1469 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Poetria - Atelier de Poesia e Diagramação</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Dancing+Script:wght@500;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Fira+Code:wght@400;500&family=Inter:wght@300;400;500;600&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Merriweather:ital,wght@0,300;0,400;0,700;1,300&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Sortable.js for Drag and Drop -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        parchment: {
+                            50: '#fdfbf7',
+                            100: '#f7f3e9',
+                            200: '#efe6d5',
+                            300: '#e2d3b7',
+                            800: '#3a3125',
+                            900: '#241e17'
+                        },
+                        ink: {
+                            500: '#4a5568',
+                            800: '#1a202c',
+                            900: '#0f172a'
+                        }
+                    },
+                    fontFamily: {
+                        garamond: ['"EB Garamond"', 'serif'],
+                        lora: ['Lora', 'serif'],
+                        cinzel: ['Cinzel', 'serif'],
+                        merriweather: ['Merriweather', 'serif'],
+                        cursive: ['"Dancing Script"', 'cursive'],
+                        mono: ['"Fira Code"', 'monospace'],
+                        sans: ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Estilo dinâmico de @page atualizado via JS -->
+    <style id="dynamic-print-style"></style>
+
+    <style>
+        /* Custom Scrollbars */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.05);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 3px;
+        }
+        .dark ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Page Simulation Aspect Ratios */
+        .page-ratio-a5 { aspect-ratio: 148 / 210; }
+        .page-ratio-a4 { aspect-ratio: 210 / 297; }
+        .page-ratio-a6 { aspect-ratio: 105 / 148; }
+        .page-ratio-trade { aspect-ratio: 6 / 9; }
+        .page-ratio-mobile { aspect-ratio: 9 / 16; }
+
+        /* Drop Cap Styling */
+        .drop-cap::first-letter {
+            font-size: 3.1em;
+            float: left;
+            line-height: 0.82;
+            padding-right: 0.14em;
+            padding-top: 0.04em;
+            font-weight: bold;
+            color: inherit;
+        }
+
+        /* Cover Frames */
+        .frame-gold-border {
+            border: 4px double rgba(217, 179, 108, 0.75) !important;
+            box-shadow: inset 0 0 0 6px transparent, inset 0 0 0 7px rgba(217, 179, 108, 0.35);
+        }
+        .frame-minimal-frame {
+            border: 1px solid currentColor !important;
+            outline: 1px solid currentColor;
+            outline-offset: -10px;
+        }
+        .frame-vintage-corners {
+            border: 2px solid rgba(180, 140, 80, 0.45) !important;
+            position: relative;
+        }
+        .frame-vintage-corners::before,
+        .frame-vintage-corners::after {
+            content: '❦';
+            position: absolute;
+            font-size: 1.1rem;
+            opacity: 0.55;
+            font-family: "EB Garamond", serif;
+        }
+        .frame-vintage-corners::before {
+            top: 8px;
+            left: 12px;
+        }
+        .frame-vintage-corners::after {
+            bottom: 8px;
+            right: 12px;
+        }
+        .frame-none {
+            border: none !important;
+        }
+
+        /* Diagramming Templates */
+        .tpl-ornamental-inner {
+            border: 3px double rgba(146, 108, 63, 0.38);
+            padding: 1.25rem;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .tpl-two-column-body {
+            column-count: 2;
+            column-gap: 1.5rem;
+            column-rule: 1px solid rgba(148, 163, 184, 0.35);
+        }
+        .tpl-zine-title {
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            border-left: 4px solid #78350f;
+            padding-left: 0.75rem;
+            display: inline-block;
+        }
+        .tpl-minimal-title {
+            font-family: 'Inter', sans-serif;
+            font-weight: 300;
+            letter-spacing: 0.04em;
+            border-bottom: 1px solid #cbd5e1;
+            padding-bottom: 0.5rem;
+            display: inline-block;
+        }
+
+        /* Avoid breaking inside stanzas */
+        .stanza {
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        /* Print Media Styles for flawless PDF export */
+        @media print {
+            * {
+                print-color-adjust: exact !important;
+                -webkit-print-color-adjust: exact !important;
+                box-sizing: border-box !important;
+            }
+
+            html, body {
+                width: 100% !important;
+                height: auto !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #ffffff !important;
+                overflow: visible !important;
+            }
+
+            /* Hide entire app UI on print */
+            header,
+            aside,
+            main,
+            #cover-modal,
+            #print-modal,
+            #toast-notification,
+            .no-print {
+                display: none !important;
+            }
+
+            /* Show dedicated print container */
+            #print-book-container {
+                display: block !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #ffffff !important;
+            }
+
+            .print-page {
+                width: 100%;
+                min-height: 98vh;
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between;
+                position: relative;
+                box-sizing: border-box;
+                break-after: page;
+                page-break-after: always;
+                background: #ffffff;
+                color: #0f172a;
+            }
+
+            .print-page:last-child {
+                break-after: auto;
+                page-break-after: auto;
+            }
+
+            .print-page-cover {
+                width: 100%;
+                height: 100vh;
+                min-height: 100vh;
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between;
+                text-align: center;
+                padding: 2rem;
+                break-after: page;
+                page-break-after: always;
+            }
+
+            .print-continuous-poem {
+                margin-bottom: 2.5rem;
+                break-inside: avoid-page;
+            }
+        }
+    </style>
+</head>
+<body class="bg-parchment-100 dark:bg-slate-900 text-slate-800 dark:text-slate-100 font-sans h-full flex flex-col transition-colors duration-200">
+
+    <!-- Navigation Header -->
+    <header class="no-print bg-parchment-50 dark:bg-slate-800 border-b border-parchment-300 dark:border-slate-700 px-4 py-3 flex items-center justify-between shrink-0 shadow-sm z-20">
+        <div class="flex items-center space-x-3">
+            <div class="w-9 h-9 rounded-full bg-amber-800 dark:bg-amber-600 text-parchment-50 flex items-center justify-center font-cinzel font-bold text-xl shadow-inner">
+                P
+            </div>
+            <div>
+                <h1 class="font-cinzel font-bold text-lg leading-none tracking-wide text-amber-950 dark:text-amber-200">Poetria</h1>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Atelier de Escrita &amp; Diagramação</p>
+            </div>
+        </div>
+
+        <!-- Book Title Input -->
+        <div class="flex-1 max-w-md mx-4 hidden sm:block">
+            <input type="text" id="book-title-input" value="Meu Livro de Poesias"
+                class="w-full text-center font-garamond font-semibold text-lg bg-transparent border-b border-dashed border-amber-800/30 dark:border-slate-600 focus:border-amber-700 dark:focus:border-amber-400 focus:outline-none px-2 py-0.5 text-amber-950 dark:text-slate-100"
+                placeholder="Título do Livro..." title="Clique para editar o título do livro">
+        </div>
+
+        <!-- View Mode Switches & Actions -->
+        <div class="flex items-center space-x-2">
+            <div class="bg-parchment-200 dark:bg-slate-700 p-1 rounded-lg flex text-xs font-medium">
+                <button id="tab-editor-btn" onclick="switchTab('editor')" class="px-3 py-1.5 rounded-md transition-all shadow-sm bg-white dark:bg-slate-800 text-amber-900 dark:text-slate-100">
+                    <i class="fa-solid fa-pen-nib mr-1.5"></i><span class="hidden sm:inline">Escrita</span>
+                </button>
+                <button id="tab-preview-btn" onclick="switchTab('preview')" class="px-3 py-1.5 rounded-md transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900">
+                    <i class="fa-solid fa-book-open mr-1.5"></i><span class="hidden sm:inline">Diagramação</span>
+                </button>
+                <button id="tab-split-btn" onclick="switchTab('split')" class="px-3 py-1.5 rounded-md transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 hidden md:block">
+                    <i class="fa-solid fa-columns mr-1.5"></i>Divisões
+                </button>
+            </div>
+
+            <div class="h-5 w-px bg-slate-300 dark:bg-slate-700 mx-1"></div>
+
+            <!-- Dark/Light Theme Toggle -->
+            <button onclick="toggleDarkMode()" class="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-parchment-200 dark:hover:bg-slate-700" title="Alternar tema escuro/claro">
+                <i class="fa-solid fa-moon dark:hidden"></i>
+                <i class="fa-solid fa-sun hidden dark:block text-amber-400"></i>
+            </button>
+
+            <!-- Export / Save Menu -->
+            <div class="relative group">
+                <button class="bg-amber-800 hover:bg-amber-900 dark:bg-amber-700 dark:hover:bg-amber-600 text-white px-3.5 py-1.5 rounded-lg text-xs font-medium flex items-center transition shadow-sm">
+                    <i class="fa-solid fa-download mr-1.5"></i>Exportar <i class="fa-solid fa-chevron-down ml-1.5 text-[10px]"></i>
+                </button>
+                <div class="absolute right-0 mt-1 w-52 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-xl py-1 hidden group-hover:block z-50">
+                    <button onclick="openPrintModal()" class="w-full text-left px-4 py-2 text-xs text-slate-700 dark:text-slate-200 hover:bg-amber-50 dark:hover:bg-slate-700 flex items-center">
+                        <i class="fa-solid fa-file-pdf mr-2 text-red-500"></i>Imprimir / PDF
+                    </button>
+                    <button onclick="exportProjectJSON()" class="w-full text-left px-4 py-2 text-xs text-slate-700 dark:text-slate-200 hover:bg-amber-50 dark:hover:bg-slate-700 flex items-center">
+                        <i class="fa-solid fa-file-code mr-2 text-blue-500"></i>Projeto Backup (.json)
+                    </button>
+                    <button onclick="exportTextEPUB()" class="w-full text-left px-4 py-2 text-xs text-slate-700 dark:text-slate-200 hover:bg-amber-50 dark:hover:bg-slate-700 flex items-center">
+                        <i class="fa-solid fa-file-lines mr-2 text-emerald-500"></i>Texto Formatado (ePub)
+                    </button>
+                    <hr class="my-1 border-slate-100 dark:border-slate-700">
+                    <label class="w-full text-left px-4 py-2 text-xs text-slate-700 dark:text-slate-200 hover:bg-amber-50 dark:hover:bg-slate-700 flex items-center cursor-pointer">
+                        <i class="fa-solid fa-upload mr-2 text-purple-500"></i>Importar Projeto
+                        <input type="file" id="import-json-input" onchange="importProjectJSON(event)" accept=".json" class="hidden">
+                    </label>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Workspace -->
+    <div class="flex-1 flex overflow-hidden relative no-print">
+
+        <!-- SIDEBAR: Poem List & Organization -->
+        <aside id="sidebar" class="no-print w-64 lg:w-72 bg-parchment-50 dark:bg-slate-800 border-r border-parchment-300 dark:border-slate-700 flex flex-col shrink-0 transition-all duration-300 z-10">
+            <div class="p-3 border-b border-parchment-200 dark:border-slate-700 flex items-center justify-between">
+                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Poemas / Capítulos</span>
+                <button onclick="addNewPoem()" class="p-1.5 px-2 rounded-md bg-amber-800 text-white hover:bg-amber-900 dark:bg-amber-700 text-xs flex items-center shadow-sm" title="Novo Poema">
+                    <i class="fa-solid fa-plus mr-1"></i>Novo
+                </button>
+            </div>
+
+            <!-- Poem List (Sortable) -->
+            <div id="poem-list-container" class="flex-1 overflow-y-auto p-2 space-y-1">
+                <!-- Dynamic poem items generated by JS -->
+            </div>
+
+            <!-- Sidebar Footer Stats -->
+            <div class="p-3 bg-parchment-100 dark:bg-slate-800/80 border-t border-parchment-300 dark:border-slate-700 text-xs text-slate-500 dark:text-slate-400 flex justify-between items-center">
+                <span id="total-poems-count">0 poemas</span>
+                <span id="total-words-count">0 palavras</span>
+            </div>
+        </aside>
+
+        <!-- CENTER AREA: Editor & Live Preview Split Screen -->
+        <main class="flex-1 flex overflow-hidden bg-parchment-200/50 dark:bg-slate-950">
+
+            <!-- EDITOR PANEL -->
+            <section id="editor-panel" class="flex-1 flex flex-col h-full bg-parchment-50 dark:bg-slate-900 border-r border-parchment-300 dark:border-slate-800 overflow-hidden">
+
+                <!-- Toolbar for Selected Poem -->
+                <div class="no-print p-2 border-b border-parchment-200 dark:border-slate-800 bg-parchment-100/70 dark:bg-slate-800/60 flex flex-wrap items-center gap-2 text-xs">
+
+                    <!-- Font Selector -->
+                    <div class="flex items-center space-x-1 bg-white dark:bg-slate-800 p-1 rounded border border-slate-200 dark:border-slate-700">
+                        <i class="fa-solid fa-font text-slate-400 px-1"></i>
+                        <select id="poem-font-select" onchange="updateCurrentPoemStyle()" class="bg-transparent focus:outline-none text-slate-700 dark:text-slate-200">
+                            <option value="font-garamond">EB Garamond (Serif)</option>
+                            <option value="font-lora">Lora (Serif)</option>
+                            <option value="font-merriweather">Merriweather (Editorial)</option>
+                            <option value="font-cinzel">Cinzel (Clássica)</option>
+                            <option value="font-cursive">Dancing Script (Manuscrita)</option>
+                            <option value="font-sans">Inter (Sans)</option>
+                            <option value="font-mono">Fira Code (Monospace)</option>
+                        </select>
+                    </div>
+
+                    <!-- Alignment Selector -->
+                    <div class="flex items-center bg-white dark:bg-slate-800 rounded border border-slate-200 dark:border-slate-700 p-0.5">
+                        <button onclick="setPoemAlign('text-left')" id="btn-align-left" class="p-1 px-2 rounded hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300" title="Alinhar à esquerda">
+                            <i class="fa-solid fa-align-left"></i>
+                        </button>
+                        <button onclick="setPoemAlign('text-center')" id="btn-align-center" class="p-1 px-2 rounded hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300" title="Centralizar">
+                            <i class="fa-solid fa-align-center"></i>
+                        </button>
+                        <button onclick="setPoemAlign('text-right')" id="btn-align-right" class="p-1 px-2 rounded hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300" title="Alinhar à direita">
+                            <i class="fa-solid fa-align-right"></i>
+                        </button>
+                    </div>
+
+                    <!-- Extra Formatting Options -->
+                    <div class="flex items-center space-x-1 bg-white dark:bg-slate-800 p-1 rounded border border-slate-200 dark:border-slate-700">
+                        <label class="flex items-center cursor-pointer text-slate-600 dark:text-slate-300 px-1">
+                            <input type="checkbox" id="poem-dropcap-check" onchange="updateCurrentPoemStyle()" class="mr-1 rounded text-amber-700 focus:ring-amber-500">
+                            <span>Capitular</span>
+                        </label>
+                    </div>
+
+                    <!-- Page Break After Poem toggle -->
+                    <div class="flex items-center space-x-1 bg-white dark:bg-slate-800 p-1 rounded border border-slate-200 dark:border-slate-700">
+                        <label class="flex items-center cursor-pointer text-slate-600 dark:text-slate-300 px-1" title="Forçar página seguinte após este poema">
+                            <input type="checkbox" id="poem-pagebreak-check" onchange="updateCurrentPoemStyle()" class="mr-1 rounded text-amber-700 focus:ring-amber-500">
+                            <span>Quebrar Página</span>
+                        </label>
+                    </div>
+
+                    <div class="ml-auto flex items-center space-x-2">
+                        <button onclick="deleteCurrentPoem()" class="text-red-500 hover:text-red-700 p-1 rounded" title="Excluir Poema Atual">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Poem Writing Canvas -->
+                <div class="flex-1 overflow-y-auto p-6 md:p-10 flex flex-col items-center">
+                    <div class="w-full max-w-2xl flex flex-col h-full space-y-4">
+                        <input type="text" id="editor-poem-title" oninput="saveCurrentPoemData()"
+                            class="w-full text-2xl md:text-3xl font-garamond font-bold bg-transparent border-b border-parchment-300 dark:border-slate-700 focus:border-amber-700 dark:focus:border-amber-400 focus:outline-none pb-2 text-amber-950 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-600"
+                            placeholder="Título do Poema...">
+
+                        <input type="text" id="editor-poem-epigraph" oninput="saveCurrentPoemData()"
+                            class="w-full text-sm font-garamond italic bg-transparent border-b border-transparent focus:border-parchment-300 dark:focus:border-slate-700 focus:outline-none pb-1 text-slate-600 dark:text-slate-400 placeholder-slate-400 dark:placeholder-slate-600"
+                            placeholder="Epígrafe ou dedicatória (opcional)...">
+
+                        <textarea id="editor-poem-content" oninput="saveCurrentPoemData()"
+                            class="flex-1 w-full bg-transparent focus:outline-none resize-none font-garamond text-lg leading-relaxed text-slate-800 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-600"
+                            placeholder="Escreva seus versos aqui...&#10;&#10;Dica: Pressione Enter para mudar de verso.&#10;Deixe uma linha em branco para criar uma nova estrofe."></textarea>
+                    </div>
+                </div>
+
+                <!-- Live Counters Footer -->
+                <div class="no-print px-4 py-2 bg-parchment-100 dark:bg-slate-800/80 border-t border-parchment-200 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400 flex justify-between">
+                    <div class="space-x-3 sm:space-x-4">
+                        <span id="stat-words">0 palavras</span>
+                        <span id="stat-lines">0 versos</span>
+                        <span id="stat-stanzas">0 estrofes</span>
+                        <span id="stat-chars" class="hidden sm:inline">0 caracteres</span>
+                    </div>
+                    <span class="text-amber-700 dark:text-amber-400 italic">Salvamento Automático</span>
+                </div>
+            </section>
+
+            <!-- PREVIEW PANEL (Book Layout Simulator) -->
+            <section id="preview-panel" class="flex-1 flex flex-col h-full bg-slate-200 dark:bg-slate-950 overflow-hidden hidden">
+
+                <!-- Diagramming Control Bar -->
+                <div class="no-print p-2 border-b border-slate-300 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur flex flex-wrap items-center justify-between gap-2 text-xs z-10">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="font-semibold text-slate-600 dark:text-slate-300"><i class="fa-solid fa-sliders mr-1"></i>Diagramação:</span>
+
+                        <!-- Page Format Size -->
+                        <select id="layout-size-select" onchange="updateLayoutSettings()" class="bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-700 dark:text-slate-200 focus:outline-none">
+                            <option value="page-ratio-trade">Formato 6x9 pol (Brochura)</option>
+                            <option value="page-ratio-a5">Formato A5 (14,8 x 21 cm)</option>
+                            <option value="page-ratio-a4">Formato A4 (21 x 29,7 cm)</option>
+                            <option value="page-ratio-a6">Formato Livreto / A6 (10,5 x 14,8 cm)</option>
+                            <option value="page-ratio-mobile">Formato Digital (E-Reader 9:16)</option>
+                        </select>
+
+                        <!-- Visual Template / Layout Style -->
+                        <select id="layout-template-select" onchange="updateLayoutSettings()" class="bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-700 dark:text-slate-200 focus:outline-none">
+                            <option value="classic">Template: Clássico Editorial</option>
+                            <option value="ornamental">Template: Pergaminho Ornamental</option>
+                            <option value="minimalist">Template: Minimalista Moderno</option>
+                            <option value="two-column">Template: Antologia em 2 Colunas</option>
+                            <option value="zine">Template: Zine / Poética Urbana</option>
+                        </select>
+
+                        <!-- Header / Footer style -->
+                        <select id="layout-numbering-select" onchange="updateLayoutSettings()" class="bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-700 dark:text-slate-200 focus:outline-none">
+                            <option value="arabic">Números Arábicos (1, 2, 3)</option>
+                            <option value="roman">Números Romanos (I, II, III)</option>
+                            <option value="none">Sem Numeração</option>
+                        </select>
+
+                        <!-- Decorative Dividers -->
+                        <select id="layout-divider-select" onchange="updateLayoutSettings()" class="bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-700 dark:text-slate-200 focus:outline-none">
+                            <option value="ornament">Ornamentos (❦)</option>
+                            <option value="stars">Estrelas (✦ ✦ ✦)</option>
+                            <option value="line">Linha Sutil</option>
+                            <option value="none">Sem Divisor</option>
+                        </select>
+                    </div>
+
+                    <!-- Page Navigation Controls -->
+                    <div class="flex items-center space-x-2">
+                        <button onclick="prevPage()" class="p-1 px-2 rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200" title="Página Anterior">
+                            <i class="fa-solid fa-chevron-left"></i>
+                        </button>
+                        <span id="page-counter-indicator" class="text-slate-600 dark:text-slate-300 font-mono text-xs min-w-[82px] text-center">Capa</span>
+                        <button onclick="nextPage()" class="p-1 px-2 rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200" title="Próxima Página">
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+
+                        <button onclick="toggleCoverEditorModal()" class="ml-1 px-2.5 py-1 bg-amber-800 text-white rounded hover:bg-amber-900 transition flex items-center">
+                            <i class="fa-solid fa-book-bookmark mr-1"></i>Capa
+                        </button>
+
+                        <button onclick="openPrintModal()" class="px-2.5 py-1 bg-slate-800 dark:bg-slate-700 text-white rounded hover:bg-slate-900 transition flex items-center" title="Configurações de Impressão e PDF">
+                            <i class="fa-solid fa-print mr-1"></i>PDF
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Page Container Viewport -->
+                <div class="flex-1 overflow-y-auto p-4 md:p-8 flex items-center justify-center">
+                    <div id="book-page-canvas" class="page-ratio-trade w-full max-w-md bg-parchment-50 text-slate-900 shadow-2xl rounded border border-parchment-200 p-8 md:p-12 flex flex-col justify-between transition-all duration-300 relative select-none">
+                        <div id="page-header-display" class="text-center font-garamond text-xs text-slate-400 uppercase tracking-widest border-b border-slate-200/50 pb-2 mb-4"></div>
+                        <div id="page-content-display" class="flex-1 flex flex-col justify-center my-auto"></div>
+                        <div id="page-footer-display" class="text-center font-garamond text-xs text-slate-500 pt-4 mt-2"></div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- DEDICATED PRINT CONTAINER (Hidden on screen, visible ONLY on @media print) -->
+    <div id="print-book-container" class="hidden"></div>
+
+    <!-- COVER DESIGNER MODAL -->
+    <div id="cover-modal" class="no-print fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-xl shadow-2xl max-w-2xl w-full p-6 border border-slate-200 dark:border-slate-700 flex flex-col md:flex-row gap-6 max-h-[90vh] overflow-y-auto">
+
+            <!-- Cover Settings Controls -->
+            <div class="flex-1 space-y-4">
+                <div class="flex justify-between items-center border-b border-slate-200 dark:border-slate-700 pb-2">
+                    <h3 class="font-cinzel font-bold text-lg text-slate-800 dark:text-slate-100">Design da Capa</h3>
+                    <button onclick="toggleCoverEditorModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+                        <i class="fa-solid fa-xmark text-lg"></i>
+                    </button>
+                </div>
+
+                <div class="space-y-3 text-xs">
+                    <div>
+                        <label class="block font-medium text-slate-700 dark:text-slate-300 mb-1">Autor(a):</label>
+                        <input type="text" id="cover-author-input" oninput="updateCoverPreview()" value="Seu Nome de Poeta" class="w-full p-2 rounded border border-slate-300 dark:border-slate-600 bg-transparent text-slate-800 dark:text-slate-100">
+                    </div>
+                    <div>
+                        <label class="block font-medium text-slate-700 dark:text-slate-300 mb-1">Subtítulo / Edição:</label>
+                        <input type="text" id="cover-subtitle-input" oninput="updateCoverPreview()" value="Coletânea de Poemas" class="w-full p-2 rounded border border-slate-300 dark:border-slate-600 bg-transparent text-slate-800 dark:text-slate-100">
+                    </div>
+                    <div>
+                        <label class="block font-medium text-slate-700 dark:text-slate-300 mb-1">Cor de Fundo da Capa:</label>
+                        <select id="cover-bg-select" onchange="updateCoverPreview()" class="w-full p-2 rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100">
+                            <option value="bg-amber-950 text-amber-100">Nobre Escuro (Âmbar / Dourado)</option>
+                            <option value="bg-slate-900 text-slate-100">Noite Estrelada (Slate Blue)</option>
+                            <option value="bg-emerald-950 text-emerald-100">Verde Poético</option>
+                            <option value="bg-rose-950 text-rose-100">Vinho Poesia</option>
+                            <option value="bg-parchment-100 text-amber-950">Pergaminho Clássico</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-medium text-slate-700 dark:text-slate-300 mb-1">Moldura Ornamentada:</label>
+                        <select id="cover-frame-select" onchange="updateCoverPreview()" class="w-full p-2 rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100">
+                            <option value="gold-border">Borda Dupla Dourada</option>
+                            <option value="minimal-frame">Moldura Minimalista</option>
+                            <option value="vintage-corners">Cantos Vintage</option>
+                            <option value="none">Sem Moldura</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="pt-4 border-t border-slate-200 dark:border-slate-700 flex justify-end">
+                    <button onclick="toggleCoverEditorModal()" class="px-4 py-2 bg-amber-800 text-white rounded text-xs hover:bg-amber-900 transition">
+                        Concluir Capa
+                    </button>
+                </div>
+            </div>
+
+            <!-- Cover Live Preview Canvas -->
+            <div class="w-full md:w-56 shrink-0 flex items-center justify-center">
+                <div id="cover-preview-card" class="w-full page-ratio-trade bg-amber-950 text-amber-100 p-6 rounded shadow-xl flex flex-col justify-between text-center relative frame-gold-border">
+                    <div id="cover-author-preview" class="font-cinzel text-xs uppercase tracking-widest mt-2">
+                        Seu Nome
+                    </div>
+                    <div class="my-auto">
+                        <i class="fa-solid fa-feather-pointed text-2xl mb-2 opacity-80"></i>
+                        <div id="cover-title-preview" class="font-cinzel font-bold text-lg leading-snug">
+                            Meu Livro
+                        </div>
+                        <div id="cover-subtitle-preview" class="font-garamond italic text-xs mt-1 opacity-80">
+                            Coletânea
+                        </div>
+                    </div>
+                    <div class="text-[9px] uppercase tracking-wider opacity-60">
+                        Poetria Digital
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PRINT & PDF SETTINGS MODAL -->
+    <div id="print-modal" class="no-print fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-xl shadow-2xl max-w-lg w-full p-6 border border-slate-200 dark:border-slate-700 space-y-5">
+            <div class="flex justify-between items-center border-b border-slate-200 dark:border-slate-700 pb-3">
+                <div class="flex items-center space-x-2">
+                    <i class="fa-solid fa-print text-amber-800 dark:text-amber-400 text-lg"></i>
+                    <h3 class="font-cinzel font-bold text-lg text-slate-800 dark:text-slate-100">Configurações de Impressão / PDF</h3>
+                </div>
+                <button onclick="closePrintModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="space-y-4 text-xs">
+                <!-- Escopo -->
+                <div>
+                    <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Escopo da Impressão</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <label class="flex items-center p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 cursor-pointer hover:bg-amber-50/50 dark:hover:bg-slate-700/50">
+                            <input type="radio" name="print-scope" value="all" checked class="mr-2 text-amber-700 focus:ring-amber-500">
+                            <span class="text-slate-700 dark:text-slate-200 font-medium">Livro Completo</span>
+                        </label>
+                        <label class="flex items-center p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 cursor-pointer hover:bg-amber-50/50 dark:hover:bg-slate-700/50">
+                            <input type="radio" name="print-scope" value="current" class="mr-2 text-amber-700 focus:ring-amber-500">
+                            <span class="text-slate-700 dark:text-slate-200 font-medium">Apenas Página Atual</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Papel e Margens -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Tamanho do Papel (PDF)</label>
+                        <select id="print-paper-size" class="w-full p-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 focus:outline-none">
+                            <option value="148mm 210mm">A5 (148 x 210 mm)</option>
+                            <option value="210mm 297mm">A4 (210 x 297 mm)</option>
+                            <option value="105mm 148mm">A6 / Livreto (105 x 148 mm)</option>
+                            <option value="152mm 229mm">Brochura 6x9 pol (152 x 229 mm)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Margens da Página</label>
+                        <select id="print-margins" class="w-full p-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 focus:outline-none">
+                            <option value="narrow">Estreita (10 mm)</option>
+                            <option value="standard" selected>Padrão (18 mm)</option>
+                            <option value="wide">Ampla (25 mm)</option>
+                            <option value="mirrored">Encadernação / Espelhada</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Opções adicionais -->
+                <div class="bg-parchment-100/70 dark:bg-slate-900/60 p-3 rounded-lg border border-parchment-200 dark:border-slate-700 space-y-2.5">
+                    <label class="flex items-center cursor-pointer text-slate-700 dark:text-slate-200">
+                        <input type="checkbox" id="print-include-cover" checked class="mr-2 rounded text-amber-700 focus:ring-amber-500">
+                        <span>Incluir Capa estilizada</span>
+                    </label>
+                    <label class="flex items-center cursor-pointer text-slate-700 dark:text-slate-200">
+                        <input type="checkbox" id="print-include-toc" class="mr-2 rounded text-amber-700 focus:ring-amber-500">
+                        <span>Incluir Folha de Rosto e Sumário automático</span>
+                    </label>
+                    <label class="flex items-center cursor-pointer text-slate-700 dark:text-slate-200">
+                        <input type="checkbox" id="print-respect-pagebreaks" checked class="mr-2 rounded text-amber-700 focus:ring-amber-500">
+                        <span>Respeitar "Quebrar Página" entre poemas</span>
+                    </label>
+                    <label class="flex items-center cursor-pointer text-slate-700 dark:text-slate-200">
+                        <input type="checkbox" id="print-show-headers" checked class="mr-2 rounded text-amber-700 focus:ring-amber-500">
+                        <span>Mostrar cabeçalho e numeração de páginas</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-200 dark:border-slate-700 flex justify-end space-x-2">
+                <button onclick="closePrintModal()" class="px-4 py-2 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
+                    Cancelar
+                </button>
+                <button onclick="executePrint()" class="px-4 py-2 rounded-lg text-xs font-medium bg-amber-800 hover:bg-amber-900 text-white shadow-sm flex items-center transition">
+                    <i class="fa-solid fa-file-pdf mr-1.5"></i>Gerar Impressão / PDF
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION (Replaces alert) -->
+    <div id="toast-notification" class="no-print fixed bottom-5 right-5 z-[60] bg-slate-900 text-white text-xs px-4 py-3 rounded-lg shadow-xl border border-slate-700 transform translate-y-16 opacity-0 transition-all duration-300 pointer-events-none flex items-center space-x-2">
+        <i id="toast-icon" class="fa-solid fa-circle-info text-amber-400"></i>
+        <span id="toast-message">Mensagem</span>
+    </div>
+
+    <script>
+        // Default Book Data Model
+        const DEFAULT_BOOK_DATA = {
+            title: "Cânticos e Sombras",
+            author: "Seu Nome de Poeta",
+            subtitle: "Poemas Reunidos",
+            coverBg: "bg-amber-950 text-amber-100",
+            coverFrame: "gold-border",
+            layoutSize: "page-ratio-trade",
+            layoutTemplate: "classic",
+            numberingStyle: "arabic",
+            dividerStyle: "ornament",
+            printPaperSize: "148mm 210mm",
+            printMargins: "standard",
+            poems: [
+                {
+                    id: "p1",
+                    title: "O Silêncio dos Versos",
+                    epigraph: "Para as noites de escrita calma.",
+                    content: "Na penumbra do quarto, a caneta dança,\nDesenhando no papel o que a alma sente.\nCada palavra é uma tênue esperança,\nUm sussurro do tempo, sereno e quente.\n\nO verso se molda na quietude do ar,\nLivre como a brisa que vem do mar.",
+                    font: "font-garamond",
+                    align: "text-center",
+                    dropCap: true,
+                    pageBreak: true
+                },
+                {
+                    id: "p2",
+                    title: "Crepúsculo",
+                    epigraph: "",
+                    content: "O sol se esconde no horizonte em brasa,\nE pinta de ouro a nuvem mais distante.\nA noite chega e estende a sua asa,\nTransformando o silêncio em diamante.\n\nE na poesia o tempo se desfaz,\nOnde o poema encontra a sua paz.",
+                    font: "font-garamond",
+                    align: "text-left",
+                    dropCap: false,
+                    pageBreak: true
+                }
+            ]
+        };
+
+        let bookData = JSON.parse(JSON.stringify(DEFAULT_BOOK_DATA));
+        let currentPoemId = "p1";
+        let currentPageIndex = 0; // 0 is cover, 1+ are poems
+        let currentTab = "editor"; // editor, preview, split
+
+        // Utility: Show non-blocking toast notification
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast-notification');
+            const msgEl = document.getElementById('toast-message');
+            const iconEl = document.getElementById('toast-icon');
+            msgEl.textContent = message;
+
+            iconEl.className = type === 'success'
+                ? 'fa-solid fa-circle-check text-emerald-400'
+                : type === 'error'
+                ? 'fa-solid fa-circle-exclamation text-rose-400'
+                : 'fa-solid fa-circle-info text-amber-400';
+
+            toast.classList.remove('translate-y-16', 'opacity-0');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-16', 'opacity-0');
+            }, 3000);
+        }
+
+        // Initialize App on DOM Load
+        window.onload = function() {
+            loadLocalProject();
+            syncLayoutControlsFromData();
+            setupSortableList();
+            renderPoemList();
+            loadPoemToEditor(currentPoemId);
+            updateBookTitleInput();
+            renderBookPage();
+            updateStats();
+            if (window.innerWidth >= 768) {
+                switchTab('split');
+            } else {
+                switchTab('editor');
+            }
+        };
+
+        function saveToLocalStorage() {
+            try {
+                localStorage.setItem('poetria_book_data', JSON.stringify(bookData));
+            } catch (e) {
+                console.error("Erro ao salvar no localStorage:", e);
+            }
+        }
+
+        function loadLocalProject() {
+            const saved = localStorage.getItem('poetria_book_data');
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    // Safe merge with defaults for older saved projects
+                    bookData = {
+                        ...DEFAULT_BOOK_DATA,
+                        ...parsed,
+                        poems: Array.isArray(parsed.poems) && parsed.poems.length > 0
+                            ? parsed.poems
+                            : DEFAULT_BOOK_DATA.poems
+                    };
+                    currentPoemId = bookData.poems[0].id;
+                } catch (e) {
+                    console.error("Erro ao carregar projeto salvo:", e);
+                }
+            }
+        }
+
+        function syncLayoutControlsFromData() {
+            const sizeEl = document.getElementById('layout-size-select');
+            const tplEl = document.getElementById('layout-template-select');
+            const numEl = document.getElementById('layout-numbering-select');
+            const divEl = document.getElementById('layout-divider-select');
+            const paperEl = document.getElementById('print-paper-size');
+            const marginEl = document.getElementById('print-margins');
+
+            if (sizeEl) sizeEl.value = bookData.layoutSize || 'page-ratio-trade';
+            if (tplEl) tplEl.value = bookData.layoutTemplate || 'classic';
+            if (numEl) numEl.value = bookData.numberingStyle || 'arabic';
+            if (divEl) divEl.value = bookData.dividerStyle || 'ornament';
+            if (paperEl) paperEl.value = bookData.printPaperSize || '148mm 210mm';
+            if (marginEl) marginEl.value = bookData.printMargins || 'standard';
+        }
+
+        function updateBookTitleInput() {
+            const titleInput = document.getElementById('book-title-input');
+            if (titleInput) {
+                titleInput.value = bookData.title || "Meu Livro de Poesias";
+                titleInput.oninput = function() {
+                    bookData.title = this.value;
+                    saveToLocalStorage();
+                    renderBookPage();
+                };
+            }
+        }
+
+        function switchTab(tab) {
+            currentTab = tab;
+            const editorPanel = document.getElementById('editor-panel');
+            const previewPanel = document.getElementById('preview-panel');
+            const btnEditor = document.getElementById('tab-editor-btn');
+            const btnPreview = document.getElementById('tab-preview-btn');
+            const btnSplit = document.getElementById('tab-split-btn');
+
+            [btnEditor, btnPreview, btnSplit].forEach(btn => {
+                if (btn) {
+                    btn.className = "px-3 py-1.5 rounded-md transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900";
+                }
+            });
+
+            if (tab === 'editor') {
+                editorPanel.classList.remove('hidden');
+                previewPanel.classList.add('hidden');
+                btnEditor.className = "px-3 py-1.5 rounded-md transition-all shadow-sm bg-white dark:bg-slate-800 text-amber-900 dark:text-slate-100 font-semibold";
+            } else if (tab === 'preview') {
+                editorPanel.classList.add('hidden');
+                previewPanel.classList.remove('hidden');
+                btnPreview.className = "px-3 py-1.5 rounded-md transition-all shadow-sm bg-white dark:bg-slate-800 text-amber-900 dark:text-slate-100 font-semibold";
+                renderBookPage();
+            } else if (tab === 'split') {
+                editorPanel.classList.remove('hidden');
+                previewPanel.classList.remove('hidden');
+                if (btnSplit) {
+                    btnSplit.className = "px-3 py-1.5 rounded-md transition-all shadow-sm bg-white dark:bg-slate-800 text-amber-900 dark:text-slate-100 font-semibold";
+                }
+                renderBookPage();
+            }
+        }
+
+        function toggleDarkMode() {
+            document.documentElement.classList.toggle('dark');
+        }
+
+        function renderPoemList() {
+            const container = document.getElementById('poem-list-container');
+            container.innerHTML = '';
+
+            bookData.poems.forEach((poem, index) => {
+                const isActive = poem.id === currentPoemId;
+                const item = document.createElement('div');
+                item.dataset.id = poem.id;
+                item.className = `group flex items-center justify-between p-2.5 rounded-lg cursor-pointer text-xs transition ${
+                    isActive
+                        ? 'bg-amber-800/10 text-amber-900 dark:bg-amber-700/20 dark:text-amber-200 font-semibold border-l-4 border-amber-800 dark:border-amber-500'
+                        : 'hover:bg-parchment-200/60 dark:hover:bg-slate-700/50 text-slate-700 dark:text-slate-300'
+                }`;
+
+                item.onclick = () => selectPoem(poem.id);
+
+                item.innerHTML = `
+                    <div class="flex items-center space-x-2 truncate">
+                        <i class="fa-solid fa-grip-vertical text-slate-300 dark:text-slate-600 group-hover:text-slate-400 drag-handle cursor-grab"></i>
+                        <span class="truncate">${index + 1}. ${escapeHtml(poem.title || 'Sem título')}</span>
+                    </div>
+                    <span class="text-[10px] text-slate-400 opacity-0 group-hover:opacity-100 transition">
+                        ${countWords(poem.content)} pal.
+                    </span>
+                `;
+                container.appendChild(item);
+            });
+
+            document.getElementById('total-poems-count').innerText = `${bookData.poems.length} poema${bookData.poems.length === 1 ? '' : 's'}`;
+        }
+
+        function setupSortableList() {
+            const container = document.getElementById('poem-list-container');
+            if (!container || typeof Sortable === 'undefined') return;
+            new Sortable(container, {
+                handle: '.drag-handle',
+                animation: 150,
+                onEnd: function (evt) {
+                    const movedItem = bookData.poems.splice(evt.oldIndex, 1)[0];
+                    bookData.poems.splice(evt.newIndex, 0, movedItem);
+                    saveToLocalStorage();
+                    renderPoemList();
+                    renderBookPage();
+                }
+            });
+        }
+
+        function addNewPoem() {
+            const newId = 'p_' + Date.now();
+            const newPoem = {
+                id: newId,
+                title: "Novo Poema",
+                epigraph: "",
+                content: "Escreva aqui os versos do seu novo poema...",
+                font: "font-garamond",
+                align: "text-center",
+                dropCap: false,
+                pageBreak: true
+            };
+            bookData.poems.push(newPoem);
+            currentPoemId = newId;
+            currentPageIndex = bookData.poems.length;
+            saveToLocalStorage();
+            renderPoemList();
+            loadPoemToEditor(newId);
+            renderBookPage();
+        }
+
+        function selectPoem(id) {
+            currentPoemId = id;
+            const idx = bookData.poems.findIndex(p => p.id === id);
+            if (idx >= 0) currentPageIndex = idx + 1;
+            renderPoemList();
+            loadPoemToEditor(id);
+            renderBookPage();
+        }
+
+        function deleteCurrentPoem() {
+            if (bookData.poems.length <= 1) {
+                showToast("O livro deve possuir pelo menos um poema.", "error");
+                return;
+            }
+            bookData.poems = bookData.poems.filter(p => p.id !== currentPoemId);
+            currentPoemId = bookData.poems[0].id;
+            if (currentPageIndex > bookData.poems.length) {
+                currentPageIndex = bookData.poems.length;
+            }
+            saveToLocalStorage();
+            renderPoemList();
+            loadPoemToEditor(currentPoemId);
+            renderBookPage();
+            showToast("Poema removido do livro.", "info");
+        }
+
+        function loadPoemToEditor(id) {
+            const poem = bookData.poems.find(p => p.id === id);
+            if (!poem) return;
+
+            document.getElementById('editor-poem-title').value = poem.title || '';
+            document.getElementById('editor-poem-epigraph').value = poem.epigraph || '';
+            document.getElementById('editor-poem-content').value = poem.content || '';
+            document.getElementById('poem-font-select').value = poem.font || 'font-garamond';
+            document.getElementById('poem-dropcap-check').checked = !!poem.dropCap;
+            document.getElementById('poem-pagebreak-check').checked = poem.pageBreak !== false;
+
+            setPoemAlign(poem.align || 'text-center', false);
+            updateStats();
+        }
+
+        function saveCurrentPoemData() {
+            const poem = bookData.poems.find(p => p.id === currentPoemId);
+            if (!poem) return;
+
+            poem.title = document.getElementById('editor-poem-title').value;
+            poem.epigraph = document.getElementById('editor-poem-epigraph').value;
+            poem.content = document.getElementById('editor-poem-content').value;
+
+            saveToLocalStorage();
+            renderPoemList();
+            updateStats();
+            renderBookPage();
+        }
+
+        function updateCurrentPoemStyle() {
+            const poem = bookData.poems.find(p => p.id === currentPoemId);
+            if (!poem) return;
+
+            poem.font = document.getElementById('poem-font-select').value;
+            poem.dropCap = document.getElementById('poem-dropcap-check').checked;
+            poem.pageBreak = document.getElementById('poem-pagebreak-check').checked;
+
+            saveToLocalStorage();
+            renderBookPage();
+        }
+
+        function setPoemAlign(alignClass, shouldSave = true) {
+            const poem = bookData.poems.find(p => p.id === currentPoemId);
+            if (poem && shouldSave) {
+                poem.align = alignClass;
+                saveToLocalStorage();
+                renderBookPage();
+            }
+
+            ['text-left', 'text-center', 'text-right'].forEach(a => {
+                const btn = document.getElementById(`btn-align-${a.replace('text-', '')}`);
+                if (btn) {
+                    if (a === alignClass) {
+                        btn.classList.add('bg-amber-800/10', 'text-amber-800', 'font-bold');
+                    } else {
+                        btn.classList.remove('bg-amber-800/10', 'text-amber-800', 'font-bold');
+                    }
+                }
+            });
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            return String(text)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function countWords(str) {
+            if (!str) return 0;
+            return str.trim().split(/\s+/).filter(w => w.length > 0).length;
+        }
+
+        function updateStats() {
+            const poem = bookData.poems.find(p => p.id === currentPoemId);
+            if (!poem) return;
+
+            const text = poem.content || '';
+            const words = countWords(text);
+            const chars = text.length;
+            const lines = text ? text.split('\n').filter(l => l.trim().length > 0).length : 0;
+            const stanzas = text ? text.split(/\n\s*\n/).filter(s => s.trim().length > 0).length : 0;
+
+            document.getElementById('stat-words').innerText = `${words} palavras`;
+            document.getElementById('stat-lines').innerText = `${lines} versos`;
+            document.getElementById('stat-stanzas').innerText = `${stanzas} estrofes`;
+            document.getElementById('stat-chars').innerText = `${chars} caracteres`;
+
+            const totalWords = bookData.poems.reduce((sum, p) => sum + countWords(p.content), 0);
+            document.getElementById('total-words-count').innerText = `${totalWords} palavras no livro`;
+        }
+
+        function updateLayoutSettings() {
+            bookData.layoutSize = document.getElementById('layout-size-select').value;
+            bookData.layoutTemplate = document.getElementById('layout-template-select').value;
+            bookData.numberingStyle = document.getElementById('layout-numbering-select').value;
+            bookData.dividerStyle = document.getElementById('layout-divider-select').value;
+            saveToLocalStorage();
+            renderBookPage();
+        }
+
+        function prevPage() {
+            if (currentPageIndex > 0) {
+                currentPageIndex--;
+                renderBookPage();
+            }
+        }
+
+        function nextPage() {
+            if (currentPageIndex < bookData.poems.length) {
+                currentPageIndex++;
+                renderBookPage();
+            }
+        }
+
+        function getRomanNumeral(num) {
+            const lookup = {M:1000,CM:900,D:500,CD:400,C:100,XC:90,L:50,XL:40,X:10,IX:9,V:5,IV:4,I:1};
+            let roman = '';
+            for (const i in lookup) {
+                while (num >= lookup[i]) {
+                    roman += i;
+                    num -= lookup[i];
+                }
+            }
+            return roman;
+        }
+
+        function formatPageNumber(num) {
+            if (bookData.numberingStyle === 'roman') return getRomanNumeral(num);
+            if (bookData.numberingStyle === 'arabic') return String(num);
+            return '';
+        }
+
+        function getDividerHTML() {
+            if (bookData.dividerStyle === 'ornament') {
+                return `<div class="text-center text-amber-900/45 text-sm my-3 font-garamond">❦</div>`;
+            } else if (bookData.dividerStyle === 'stars') {
+                return `<div class="text-center text-amber-900/45 text-xs my-3 tracking-widest">✦ ✦ ✦</div>`;
+            } else if (bookData.dividerStyle === 'line') {
+                return `<div class="w-12 h-px bg-slate-300 mx-auto my-3"></div>`;
+            }
+            return '';
+        }
+
+        function getCoverFrameClass(frame) {
+            const map = {
+                'gold-border': 'frame-gold-border',
+                'minimal-frame': 'frame-minimal-frame',
+                'vintage-corners': 'frame-vintage-corners',
+                'none': 'frame-none'
+            };
+            return map[frame] || 'frame-gold-border';
+        }
+
+        function buildCoverInnerHTML() {
+            return `
+                <div class="h-full flex flex-col justify-between text-center py-6">
+                    <div class="font-cinzel text-xs uppercase tracking-[0.2em] opacity-85">
+                        ${escapeHtml(bookData.author || 'Nome do Autor')}
+                    </div>
+                    <div class="my-auto space-y-3 px-2">
+                        <i class="fa-solid fa-feather-pointed text-3xl opacity-75 mb-2"></i>
+                        <h2 class="font-cinzel font-bold text-2xl md:text-3xl leading-tight">
+                            ${escapeHtml(bookData.title || 'Título do Livro')}
+                        </h2>
+                        ${bookData.subtitle ? `<p class="font-garamond italic text-sm opacity-85">${escapeHtml(bookData.subtitle)}</p>` : ''}
+                    </div>
+                    <div class="font-garamond text-[10px] opacity-65 uppercase tracking-widest">
+                        Edição do Autor
+                    </div>
+                </div>
+            `;
+        }
+
+        function buildPoemBodyHTML(poem) {
+            const dividerHTML = getDividerHTML();
+            const tpl = bookData.layoutTemplate || 'classic';
+            const stanzas = (poem.content || '').split(/\n\s*\n/);
+
+            const formattedStanzas = stanzas.map((stanza, sIdx) => {
+                const lines = stanza.split('\n');
+                const stanzaHTML = lines.map((line, lIdx) => {
+                    const safeLine = escapeHtml(line);
+                    if (sIdx === 0 && lIdx === 0 && poem.dropCap && line.length > 0) {
+                        return `<span class="drop-cap">${safeLine}</span>`;
+                    }
+                    return `<div>${safeLine || '&nbsp;'}</div>`;
+                }).join('');
+                return `<div class="stanza mb-4">${stanzaHTML}</div>`;
+            }).join(dividerHTML);
+
+            let titleClass = "text-xl md:text-2xl font-bold font-garamond text-amber-950 mb-1";
+            let bodyWrapperClass = "text-sm md:text-base leading-relaxed text-slate-800";
+
+            if (tpl === 'minimalist') {
+                titleClass = "text-lg md:text-xl tpl-minimal-title text-slate-900 mb-3";
+                bodyWrapperClass = "text-sm md:text-base leading-loose text-slate-700";
+            } else if (tpl === 'zine') {
+                titleClass = "text-lg md:text-xl font-bold font-sans tpl-zine-title text-slate-900 mb-2";
+                bodyWrapperClass = "text-sm md:text-[15px] leading-relaxed text-slate-800";
+            } else if (tpl === 'two-column') {
+                bodyWrapperClass = "tpl-two-column-body text-xs md:text-sm leading-relaxed text-slate-800 text-left";
+            }
+
+            return `
+                <div class="${poem.font || 'font-garamond'} ${poem.align || 'text-center'}">
+                    <div class="mb-2">
+                        <h3 class="${titleClass}">${escapeHtml(poem.title || '')}</h3>
+                    </div>
+                    ${poem.epigraph ? `<p class="text-xs italic text-slate-500 mb-5 font-garamond">${escapeHtml(poem.epigraph)}</p>` : '<div class="mb-4"></div>'}
+                    <div class="${bodyWrapperClass}">
+                        ${formattedStanzas}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderBookPage() {
+            const canvas = document.getElementById('book-page-canvas');
+            const headerDisplay = document.getElementById('page-header-display');
+            const contentDisplay = document.getElementById('page-content-display');
+            const footerDisplay = document.getElementById('page-footer-display');
+            const pageCounter = document.getElementById('page-counter-indicator');
+
+            const totalPages = bookData.poems.length;
+            pageCounter.innerText = currentPageIndex === 0 ? "Capa" : `Página ${currentPageIndex} / ${totalPages}`;
+
+            // COVER PAGE (Index 0) - Applies coverBg and coverFrame faithfully!
+            if (currentPageIndex === 0) {
+                const bgClass = bookData.coverBg || 'bg-amber-950 text-amber-100';
+                const frameClass = getCoverFrameClass(bookData.coverFrame);
+                canvas.className = `${bookData.layoutSize || 'page-ratio-trade'} w-full max-w-md ${bgClass} ${frameClass} shadow-2xl rounded p-8 md:p-10 flex flex-col justify-between transition-all duration-300 relative select-none`;
+                headerDisplay.innerHTML = '';
+                headerDisplay.className = 'hidden';
+                footerDisplay.innerHTML = '';
+                footerDisplay.className = 'hidden';
+                contentDisplay.innerHTML = buildCoverInnerHTML();
+                return;
+            }
+
+            // POEM PAGE (Index 1+)
+            const poem = bookData.poems[currentPageIndex - 1];
+            if (!poem) return;
+
+            const tpl = bookData.layoutTemplate || 'classic';
+            canvas.className = `${bookData.layoutSize || 'page-ratio-trade'} w-full max-w-md bg-parchment-50 text-slate-900 shadow-2xl rounded border border-parchment-200 ${tpl === 'ornamental' ? 'p-4 md:p-6' : 'p-8 md:p-12'} flex flex-col justify-between transition-all duration-300 relative select-none`;
+
+            if (tpl === 'ornamental') {
+                headerDisplay.className = 'hidden';
+                footerDisplay.className = 'hidden';
+                contentDisplay.innerHTML = `
+                    <div class="tpl-ornamental-inner">
+                        <div class="text-center font-garamond text-[11px] text-amber-900/60 uppercase tracking-widest border-b border-amber-900/20 pb-2 mb-4">
+                            ❦ ${escapeHtml(bookData.title || 'Poetria')} ❦
+                        </div>
+                        <div class="my-auto">${buildPoemBodyHTML(poem)}</div>
+                        <div class="text-center font-garamond text-xs text-amber-900/60 pt-3 border-t border-amber-900/20 mt-4">
+                            ${formatPageNumber(currentPageIndex)}
+                        </div>
+                    </div>
+                `;
+            } else {
+                headerDisplay.className = 'text-center font-garamond text-xs text-slate-400 uppercase tracking-widest border-b border-slate-200/50 pb-2 mb-4';
+                headerDisplay.innerText = tpl === 'minimalist' ? '' : (bookData.title || 'Poetria');
+                contentDisplay.innerHTML = buildPoemBodyHTML(poem);
+                footerDisplay.className = 'text-center font-garamond text-xs text-slate-500 pt-4 mt-2';
+                footerDisplay.innerText = formatPageNumber(currentPageIndex);
+            }
+        }
+
+        function toggleCoverEditorModal() {
+            const modal = document.getElementById('cover-modal');
+            modal.classList.toggle('hidden');
+            if (!modal.classList.contains('hidden')) {
+                document.getElementById('cover-author-input').value = bookData.author || '';
+                document.getElementById('cover-subtitle-input').value = bookData.subtitle || '';
+                document.getElementById('cover-bg-select').value = bookData.coverBg || 'bg-amber-950 text-amber-100';
+                document.getElementById('cover-frame-select').value = bookData.coverFrame || 'gold-border';
+                updateCoverPreview();
+            }
+        }
+
+        function updateCoverPreview() {
+            bookData.author = document.getElementById('cover-author-input').value;
+            bookData.subtitle = document.getElementById('cover-subtitle-input').value;
+            bookData.coverBg = document.getElementById('cover-bg-select').value;
+            bookData.coverFrame = document.getElementById('cover-frame-select').value;
+
+            const previewCard = document.getElementById('cover-preview-card');
+            const titlePrev = document.getElementById('cover-title-preview');
+            const authorPrev = document.getElementById('cover-author-preview');
+            const subtitlePrev = document.getElementById('cover-subtitle-preview');
+
+            const frameClass = getCoverFrameClass(bookData.coverFrame);
+            previewCard.className = `w-full page-ratio-trade ${bookData.coverBg} ${frameClass} p-6 rounded shadow-xl flex flex-col justify-between text-center relative`;
+            titlePrev.innerText = bookData.title || "Meu Livro";
+            authorPrev.innerText = bookData.author || "Autor(a)";
+            subtitlePrev.innerText = bookData.subtitle || "";
+
+            saveToLocalStorage();
+            renderBookPage();
+        }
+
+        // PRINT MODAL & DYNAMIC PRINT ENGINE
+        function openPrintModal() {
+            syncLayoutControlsFromData();
+            document.getElementById('print-modal').classList.remove('hidden');
+        }
+
+        function closePrintModal() {
+            document.getElementById('print-modal').classList.add('hidden');
+        }
+
+        function buildDynamicPrintCSS(paperSize, marginMode) {
+            let pageMarginCSS = 'margin: 18mm;';
+            if (marginMode === 'narrow') {
+                pageMarginCSS = 'margin: 10mm;';
+            } else if (marginMode === 'wide') {
+                pageMarginCSS = 'margin: 25mm;';
+            } else if (marginMode === 'mirrored') {
+                pageMarginCSS = `
+                    margin: 18mm 18mm 18mm 26mm;
+                `;
+            }
+
+            const mirroredExtras = marginMode === 'mirrored'
+                ? `@page :left { margin: 18mm 26mm 18mm 18mm; }
+                   @page :right { margin: 18mm 18mm 18mm 26mm; }`
+                : '';
+
+            return `
+                @media print {
+                    @page {
+                        size: ${paperSize};
+                        ${pageMarginCSS}
+                    }
+                    ${mirroredExtras}
+                    @page cover {
+                        margin: 0;
+                    }
+                    .print-page-cover {
+                        page: cover;
+                    }
+                }
+            `;
+        }
+
+        function executePrint() {
+            const scope = document.querySelector('input[name="print-scope"]:checked').value;
+            const paperSize = document.getElementById('print-paper-size').value;
+            const marginMode = document.getElementById('print-margins').value;
+            const includeCover = document.getElementById('print-include-cover').checked;
+            const includeToc = document.getElementById('print-include-toc').checked;
+            const respectPageBreaks = document.getElementById('print-respect-pagebreaks').checked;
+            const showHeaders = document.getElementById('print-show-headers').checked;
+
+            bookData.printPaperSize = paperSize;
+            bookData.printMargins = marginMode;
+            saveToLocalStorage();
+
+            // 1. Inject dynamic @page rules
+            document.getElementById('dynamic-print-style').textContent = buildDynamicPrintCSS(paperSize, marginMode);
+
+            // 2. Build dedicated print HTML
+            const container = document.getElementById('print-book-container');
+            const tpl = bookData.layoutTemplate || 'classic';
+            let html = '';
+
+            const renderPrintCover = () => {
+                const bgClass = bookData.coverBg || 'bg-amber-950 text-amber-100';
+                const frameClass = getCoverFrameClass(bookData.coverFrame);
+                return `
+                    <div class="print-page-cover ${bgClass} ${frameClass}">
+                        ${buildCoverInnerHTML()}
+                    </div>
+                `;
+            };
+
+            const wrapPrintPage = (innerHtml, pageNum) => {
+                const headerTxt = showHeaders && tpl !== 'minimalist'
+                    ? (tpl === 'ornamental' ? `❦ ${escapeHtml(bookData.title || 'Poetria')} ❦` : escapeHtml(bookData.title || 'Poetria'))
+                    : '';
+                const footerTxt = showHeaders ? formatPageNumber(pageNum) : '';
+
+                if (tpl === 'ornamental') {
+                    return `
+                        <div class="print-page">
+                            <div class="tpl-ornamental-inner">
+                                <div class="text-center font-garamond text-[11px] text-amber-900/60 uppercase tracking-widest border-b border-amber-900/20 pb-2 mb-4">${headerTxt}</div>
+                                <div class="my-auto">${innerHtml}</div>
+                                <div class="text-center font-garamond text-xs text-amber-900/60 pt-3 border-t border-amber-900/20 mt-4">${footerTxt}</div>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                return `
+                    <div class="print-page">
+                        ${headerTxt ? `<div class="text-center font-garamond text-[11px] text-slate-400 uppercase tracking-widest border-b border-slate-200 pb-2 mb-6">${headerTxt}</div>` : '<div></div>'}
+                        <div class="my-auto">${innerHtml}</div>
+                        ${footerTxt ? `<div class="text-center font-garamond text-xs text-slate-500 pt-4 mt-6">${footerTxt}</div>` : '<div></div>'}
+                    </div>
+                `;
+            };
+
+            if (scope === 'current') {
+                if (currentPageIndex === 0) {
+                    html += renderPrintCover();
+                } else {
+                    const poem = bookData.poems[currentPageIndex - 1];
+                    if (poem) {
+                        html += wrapPrintPage(buildPoemBodyHTML(poem), currentPageIndex);
+                    }
+                }
+            } else {
+                // Full Book
+                if (includeCover) {
+                    html += renderPrintCover();
+                }
+
+                let pageNumber = 1;
+
+                // Title page & Table of Contents
+                if (includeToc) {
+                    const tocStartPage = pageNumber + 1;
+                    let runningPage = tocStartPage;
+                    const tocItems = bookData.poems.map((p, idx) => {
+                        const pg = respectPageBreaks ? runningPage : tocStartPage;
+                        if (respectPageBreaks && p.pageBreak !== false) {
+                            runningPage++;
+                        }
+                        return `
+                            <div class="flex justify-between items-baseline border-b border-dotted border-slate-300 py-1.5 text-sm font-garamond">
+                                <span>${idx + 1}. ${escapeHtml(p.title || 'Sem título')}</span>
+                                <span class="font-mono text-xs text-slate-500 ml-4">${formatPageNumber(pg) || pg}</span>
+                            </div>
+                        `;
+                    }).join('');
+
+                    const tocHTML = `
+                        <div class="text-center mb-10">
+                            <h2 class="font-cinzel text-2xl font-bold text-amber-950">${escapeHtml(bookData.title || 'Meu Livro')}</h2>
+                            <p class="font-garamond italic text-sm text-slate-600 mt-1">${escapeHtml(bookData.author || '')}</p>
+                            ${bookData.subtitle ? `<p class="font-garamond text-xs text-slate-500 mt-1">${escapeHtml(bookData.subtitle)}</p>` : ''}
+                        </div>
+                        <div class="max-w-md mx-auto w-full">
+                            <h3 class="font-cinzel text-xs uppercase tracking-[0.2em] text-center text-slate-500 mb-4">Sumário</h3>
+                            ${tocItems}
+                        </div>
+                    `;
+                    html += wrapPrintPage(tocHTML, pageNumber);
+                    pageNumber++;
+                }
+
+                if (respectPageBreaks) {
+                    bookData.poems.forEach(poem => {
+                        html += wrapPrintPage(buildPoemBodyHTML(poem), pageNumber);
+                        pageNumber++;
+                    });
+                } else {
+                    // Continuous flow with stanza protection
+                    const continuousHTML = bookData.poems.map(poem => `
+                        <div class="print-continuous-poem">
+                            ${buildPoemBodyHTML(poem)}
+                            ${getDividerHTML() || '<div class="w-16 h-px bg-slate-200 mx-auto my-8"></div>'}
+                        </div>
+                    `).join('');
+                    html += wrapPrintPage(continuousHTML, pageNumber);
+                }
+            }
+
+            container.innerHTML = html;
+            closePrintModal();
+
+            // Wait one frame for Tailwind/styles to apply cleanly before printing
+            setTimeout(() => {
+                window.print();
+            }, 150);
+        }
+
+        function exportProjectJSON() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(bookData, null, 2));
+            const downloadAnchor = document.createElement('a');
+            downloadAnchor.setAttribute("href", dataStr);
+            downloadAnchor.setAttribute("download", `${(bookData.title || 'livro_poesia').toLowerCase().replace(/\s+/g, '_')}_backup.json`);
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            downloadAnchor.remove();
+            showToast("Backup JSON exportado com sucesso!", "success");
+        }
+
+        function importProjectJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (imported && Array.isArray(imported.poems) && imported.poems.length > 0) {
+                        bookData = { ...DEFAULT_BOOK_DATA, ...imported };
+                        saveToLocalStorage();
+                        syncLayoutControlsFromData();
+                        renderPoemList();
+                        currentPoemId = bookData.poems[0].id;
+                        currentPageIndex = 1;
+                        loadPoemToEditor(currentPoemId);
+                        updateBookTitleInput();
+                        renderBookPage();
+                        showToast("Projeto importado com sucesso!", "success");
+                    } else {
+                        showToast("Arquivo JSON inválido.", "error");
+                    }
+                } catch (err) {
+                    showToast("Erro ao ler arquivo JSON de projeto.", "error");
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        function exportTextEPUB() {
+            let output = `${bookData.title}\nAutor: ${bookData.author}\n${bookData.subtitle ? bookData.subtitle + '\n' : ''}\n` + "=".repeat(40) + "\n\n";
+
+            bookData.poems.forEach((p, idx) => {
+                output += `[Poema ${idx + 1}] ${p.title}\n`;
+                if (p.epigraph) output += `Epígrafe: ${p.epigraph}\n`;
+                output += `\n${p.content}\n\n`;
+                output += "-".repeat(20) + "\n\n";
+            });
+
+            const blob = new Blob([output], { type: 'text/plain;charset=utf-8' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `${(bookData.title || 'livro').toLowerCase().replace(/\s+/g, '_')}_texto_formatado.txt`;
+            link.click();
+            URL.revokeObjectURL(link.href);
+            showToast("Arquivo de texto formatado exportado!", "success");
+        }
+    </script>
+</body>
+</html>
